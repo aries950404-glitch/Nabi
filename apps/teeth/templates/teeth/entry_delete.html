@@ -1,0 +1,44 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+    <title>刪除回診紀錄｜Smile Journey</title>
+
+    <link rel="stylesheet" href="{% static 'teeth/css/entry_delete.css' %}">
+</head>
+
+<body>
+    <main class="card">
+        <h1>🗑️ 刪除回診紀錄？</h1>
+
+        <p>確定要刪除這一筆回診紀錄嗎？</p>
+
+        <div class="info">
+            <strong>
+                {{ entry.date|date:"Y 年 n 月 j 日" }}
+            </strong>
+            <p>{{ entry.adjustment }}</p>
+        </div>
+
+        <p class="warning">
+            刪除後無法直接復原，請確認是否真的不需要了。
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+            <button type="submit">
+                確定刪除這筆紀錄
+            </button>
+        </form>
+
+        <a class="cancel"
+           href="{% url 'teeth:room-detail' room.id %}">
+            取消，保留我的紀錄 ♡
+        </a>
+    </main>
+</body>
+</html>

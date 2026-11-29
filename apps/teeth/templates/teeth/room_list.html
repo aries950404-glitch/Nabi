@@ -1,0 +1,164 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smile Journey｜微笑日記</title>
+
+    <link rel="stylesheet" href="{% static 'teeth/css/room_list.css' %}">
+    <link rel="stylesheet" href="{% static 'teeth/css/pagination.css' %}">
+    <script src="{% static 'teeth/js/room_list.js' %}" defer></script>
+    <script src="{% static 'teeth/js/pagination.js' %}" defer></script>
+</head>
+
+
+<body>
+    <div class="container">
+
+        <!-- 導覽列 -->
+        <nav class="navbar">
+            <div class="logo">
+                🦷 Smile <span>Journey ♡</span>
+            </div>
+
+            <div class="user-actions">
+                {% if user.is_authenticated %}
+                    <span class="username">
+                        Hi,
+                        {{ user.profile.display_name|default:user.username }}
+                        💜
+                    </span>
+
+                    <form method="post"
+                          action="{% url 'account_logout' %}">
+                        {% csrf_token %}
+                        <button type="submit"
+                                class="button button-outline">
+                            登出
+                        </button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'account_signup' %}"
+                       class="button button-outline">
+                        註冊
+                    </a>
+
+                    <a href="{% url 'account_login' %}"
+                       class="button">
+                        登入
+                    </a>
+                {% endif %}
+            </div>
+        </nav>
+
+        <!-- 歡迎區 -->
+        <section class="hero" aria-labelledby="cover-title">
+            <div class="hero-copy">
+                <h1 id="cover-title"><span>每一天，</span><span>更接近喜歡的笑容。</span></h1>
+                <a class="hero-start" href="{% if user.is_authenticated %}{% url 'teeth:room-create' %}{% else %}{% url 'account_login' %}{% endif %}">開始記錄 <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="hero-art">
+                <svg viewBox="0 0 300 280" fill="none" aria-hidden="true" focusable="false">
+                    <circle cx="150" cy="140" r="116" fill="#E9DFF5" />
+                    <ellipse cx="150" cy="245" rx="67" ry="9" fill="#D9CBE6" opacity=".5" />
+                    <path d="M150 66C125 50 98 55 88 78C73 111 98 137 102 166C106 195 107 225 121 225C135 225 131 169 150 169C169 169 165 225 179 225C193 225 194 195 198 166C202 137 227 111 212 78C202 55 175 50 150 66Z" fill="#FFFDFA" stroke="#B49BCB" stroke-width="2.5" />
+                    <path d="M127 74C138 77 150 78 162 73" stroke="#D3C2E2" stroke-width="3" stroke-linecap="round" />
+                    <path d="M112 93C105 102 106 115 110 124" stroke="#EEE6F5" stroke-width="5" stroke-linecap="round" />
+                    <path d="M233 58V78M223 68H243M64 167V181M57 174H71" stroke="#B49BCB" stroke-width="2.5" stroke-linecap="round" />
+                    <circle cx="68" cy="77" r="4" fill="#CDBBDE" />
+                    <circle cx="237" cy="192" r="5" fill="#CDBBDE" />
+                </svg>
+                <div class="preview-card">
+                    進度示意
+                    <div class="preview-track" aria-hidden="true"><span class="preview-fill"></span></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 每日鼓勵：首頁主角 -->
+        
+<!-- 每日鼓勵標語 -->
+<section class="motivation">
+
+    <h3>
+        💌 DAILY MOTIVATION
+    </h3>
+
+    <p id="daily-message">
+        今天也要好好微笑！💜
+    </p>
+
+    <small>
+        每天一句溫柔的鼓勵 ♡
+    </small>
+</section>
+
+
+        <!-- 資訊區 -->
+        <section class="dashboard">
+            <div class="info-card">
+                <h3>📔 我的牙套日誌</h3>
+                <div class="value">
+                    {% if user.is_authenticated %}
+                        <span id="journal-total">載入中…</span>
+                    {% else %}
+                        －
+                    {% endif %}
+                </div>
+                <p>記錄你的每一步改變 ♡</p>
+            </div>
+
+            <div class="info-card">
+                <h3>✨ SMILE JOURNEY</h3>
+                <div class="value">Keep Smiling!</div>
+                <p>每天都值得被鼓勵 💜</p>
+            </div>
+        </section>
+
+        <!-- 我的牙套紀錄 -->
+        <section>
+            <div class="section-header">
+                <h2>💜 我的牙套紀錄</h2>
+
+                {% if user.is_authenticated %}
+                    <a class="button"
+                       href="{% url 'teeth:room-create' %}">
+                        ＋ 新增牙套日誌
+                    </a>
+                {% endif %}
+            </div>
+
+            {% if not user.is_authenticated %}
+
+                <div class="card">
+                    <p>
+                        請先登入，即可建立自己的牙套日誌。
+                    </p>
+                </div>
+
+            {% else %}
+
+                <div data-paginated-list data-kind="rooms" data-endpoint="{% url 'teeth:rooms-api' %}" data-total-target="journal-total" aria-label="牙套日誌列表">
+                    <p data-status role="status" aria-live="polite">載入中…</p>
+                    <p data-summary></p>
+                    <div data-items></div>
+                    <nav data-pagination aria-label="日誌分頁"></nav>
+                    <noscript>請啟用 JavaScript 以載入牙套日誌與分頁。</noscript>
+                </div>
+
+            {% endif %}
+        </section>
+
+        <footer class="footer">
+            Smile Journey ♡
+            Every smile has its own story.
+        </footer>
+
+    </div>
+
+
+</body>
+</html>
+

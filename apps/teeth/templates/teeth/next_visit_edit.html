@@ -1,0 +1,62 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>設定下次回診｜Smile Journey</title>
+
+    <link rel="stylesheet" href="{% static 'teeth/css/next_visit_edit.css' %}">
+</head>
+
+<body>
+    <main class="container">
+        <div class="heading">
+            <h1>🌷 下次回診日期</h1>
+            <p class="subtitle">
+                提前記下約定，安心迎接下一次進步 ♡
+            </p>
+        </div>
+
+        <div class="card">
+            {% if error %}
+            <div class="error">{{ error }}</div>
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <label for="next_visit_date">
+                    📅 選擇下次回診日期
+                </label>
+
+                <input
+                    type="date"
+                    id="next_visit_date"
+                    name="next_visit_date"
+                    value="{{ room.next_visit_date|date:'Y-m-d' }}"
+                >
+
+                <p class="hint">
+                    儲存後，網站會自動計算剩餘天數。
+                    如果清空日期再儲存，就會取消提醒。
+                </p>
+
+                <button type="submit">
+                    儲存回診日期 ♡
+                </button>
+            </form>
+        </div>
+
+        <a
+            class="back"
+            href="{% url 'teeth:room-detail' room.id %}"
+        >
+            ← 返回我的牙套旅程
+        </a>
+    </main>
+</body>
+</html>

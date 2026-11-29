@@ -1,0 +1,78 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+    <title>編輯回診紀錄｜Smile Journey</title>
+
+    <link rel="stylesheet" href="{% static 'teeth/css/entry_edit.css' %}">
+</head>
+
+<body>
+    <main class="container">
+        <div class="heading">
+            <h1>✏️ 編輯回診紀錄</h1>
+            <p class="subtitle">
+                {{ room.name }}｜修改我的微笑日記 ♡
+            </p>
+        </div>
+
+        <div class="card">
+            {% if error %}
+                <div class="error">{{ error }}</div>
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <label for="date">📅 回診日期</label>
+                <input
+                    type="date"
+                    id="date"
+                    name="date"
+                    value="{{ date_value }}"
+                    required
+                >
+
+                <label for="adjustment">
+                    🦷 牙套調整內容
+                </label>
+                <input
+                    type="text"
+                    id="adjustment"
+                    name="adjustment"
+                    maxlength="200"
+                    value="{{ adjustment }}"
+                    required
+                >
+
+                <label for="condition">💜 牙齒狀況</label>
+                <textarea
+                    id="condition"
+                    name="condition"
+                    placeholder="記錄牙齒的變化..."
+                >{{ condition }}</textarea>
+
+                <label for="notes">📝 備註</label>
+                <textarea
+                    id="notes"
+                    name="notes"
+                    placeholder="醫生提醒、注意事項..."
+                >{{ notes }}</textarea>
+
+                <button type="submit">
+                    儲存修改 ♡
+                </button>
+            </form>
+        </div>
+
+        <a class="back"
+           href="{% url 'teeth:room-detail' room.id %}">
+            ← 取消編輯，返回牙套日誌
+        </a>
+    </main>
+</body>
+</html>

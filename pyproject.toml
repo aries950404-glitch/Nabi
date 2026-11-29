@@ -5,6 +5,9 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.9"
 dependencies = [
+    "dj-database-url>=3.0.1",
     "django>=4.2.30",
+    "django-allauth[socialaccount]>=65.14.3",
     "python-dotenv>=1.2.1",
+    "redis>=7.0.1",
 ]

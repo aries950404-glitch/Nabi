@@ -1,0 +1,209 @@
+
+{% load i18n %}
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登入｜Smile Journey</title>
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Arial, "Microsoft JhengHei", sans-serif;
+            background:
+                radial-gradient(circle at 15% 20%, #ffffff90, transparent 30%),
+                radial-gradient(circle at 85% 80%, #a780e080, transparent 35%),
+                linear-gradient(135deg, #e9dcff, #cdb4f3, #f5edff);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 35px 16px;
+            color: #704c9e;
+        }
+
+        .layout {
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+        }
+
+        .brand {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 16px;
+        }
+
+        .mascot {
+            font-size: 65px;
+            margin-bottom: 18px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .login-card {
+            background: rgba(255,255,255,0.83);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255,255,255,0.9);
+            border-radius: 28px;
+            padding: 35px;
+            box-shadow: 0 18px 55px #7654a52e;
+            text-align: left;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 27px;
+            color: #7145a9;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #a08ab9;
+            margin-bottom: 28px;
+            font-size: 14px;
+        }
+
+        label {
+            display: block;
+            margin: 15px 0 7px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"] {
+            width: 100%;
+            padding: 14px 16px;
+            background: #f8f4ff;
+            border: 1px solid #dfcff5;
+            border-radius: 13px;
+            outline: none;
+            font-size: 15px;
+            color: #62448b;
+        }
+
+        input:focus {
+            border-color: #a77bd8;
+            box-shadow: 0 0 0 3px #a77bd82a;
+        }
+
+        .login-card p {
+            margin: 12px 0;
+        }
+
+        .login-card p label {
+            display: block;
+        }
+
+        .login-card ul.errorlist {
+            color: #bd4770;
+            font-size: 13px;
+            padding-left: 20px;
+        }
+
+        .login-card input[type="checkbox"] {
+            accent-color: #9b73d0;
+        }
+
+        .submit-btn {
+            width: 100%;
+            background: linear-gradient(120deg, #a77bd8, #8e60c5);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .submit-btn:hover {
+            filter: brightness(0.95);
+        }
+
+        .links {
+            text-align: center;
+            margin-top: 23px;
+            font-size: 14px;
+            line-height: 2;
+        }
+
+        a {
+            color: #8c60c3;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        a:hover { text-decoration: underline; }
+
+        .footer {
+            margin-top: 25px;
+            font-size: 13px;
+            color: #805da9;
+        }
+
+        @media (max-width: 480px) {
+            .login-card { padding: 25px 20px; }
+            .brand { font-size: 24px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="layout">
+        <div class="brand">🦷 Smile Journey ♡</div>
+        <div class="mascot">🦷💜</div>
+
+        <div class="login-card">
+            <h1>Welcome Back!</h1>
+            <p class="subtitle">登入帳號，繼續你的微笑旅程 ♡</p>
+
+            <form method="post" action="{% url 'account_login' %}">
+                {% csrf_token %}
+
+                {{ form.as_p }}
+
+                {% if redirect_field_value %}
+                    <input type="hidden"
+                           name="{{ redirect_field_name }}"
+                           value="{{ redirect_field_value }}">
+                {% endif %}
+
+                <button class="submit-btn" type="submit">
+                    登入 Smile Journey ♡
+                </button>
+            </form>
+
+            <div class="links">
+                <a href="{% url 'account_reset_password' %}">
+                    忘記密碼？
+                </a>
+                <div>
+                    還沒有帳號嗎？
+                    <a href="{% url 'account_signup' %}">
+                        立即註冊 💜
+                    </a>
+                </div>
+                <div>
+                    <a href="{% url 'teeth:room-list' %}">
+                        ← 返回牙套首頁
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            Every smile has its own story. ✨
+        </div>
+    </div>
+</body>
+</html>

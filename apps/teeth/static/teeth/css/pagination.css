@@ -1,0 +1,14 @@
+[data-paginated-list] { min-width: 0; }
+[data-status], [data-summary] { color: #7650a0; overflow-wrap: anywhere; }
+[data-status]:empty { display: none; }
+[data-pagination] { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 24px 0; }
+[data-pagination] button, [data-status] button { border: 1px solid #b49bce; border-radius: 10px; background: #fff; color: #7548ab; padding: 10px 14px; cursor: pointer; font: inherit; }
+[data-pagination] [aria-current="page"] { background: #7548ab; color: #fff; }
+[data-pagination] button:disabled { opacity: .5; cursor: default; }
+[data-pagination] button:focus-visible, [data-status] button:focus-visible { outline: 3px solid #7548ab; outline-offset: 3px; }
+.journal-card { margin-bottom: 24px; border-radius: 22px; }
+.journal-panel { background: #f8f3ff; border-radius: 17px; padding: 20px; margin: 20px 0; }
+.journal-panel h3 { color: #7548ab; margin-top: 0; }
+.journal-progress { height: 12px; background: #e9dafa; border-radius: 20px; overflow: hidden; }
+.journal-progress .home-progress-fill { height: 100%; background: linear-gradient(90deg, #d0a9fa, #9365cc); border-radius: 20px; }
+.user-text { white-space: pre-wrap; overflow-wrap: anywhere; }

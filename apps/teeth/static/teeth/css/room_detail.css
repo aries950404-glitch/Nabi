@@ -1,0 +1,273 @@
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 40px 18px;
+            font-family: Arial, "PingFang TC",
+                         "Microsoft JhengHei", sans-serif;
+            background: linear-gradient(
+                135deg, #e8d8ff, #faf5ff
+            );
+            color: #7650a0;
+        }
+
+        .container {
+            max-width: 780px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            color: #7548ab;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #9c7bbd;
+            font-size: 14px;
+        }
+
+        .card {
+            background: rgba(255,255,255,.94);
+            border-radius: 25px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 12px 40px #7752a51a;
+        }
+
+        h2 {
+            font-size: 21px;
+            color: #7548ab;
+            margin-top: 0;
+            margin-bottom: 22px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .info-item {
+            padding: 16px;
+            border-radius: 14px;
+            background: #f8f3ff;
+        }
+
+        .info-label {
+            display: block;
+            color: #a084bf;
+            font-size: 12px;
+            margin-bottom: 9px;
+        }
+
+        .info-value {
+            color: #7548ab;
+            font-size: 17px;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .progress-section {
+            text-align: center;
+        }
+
+        .days {
+            font-size: 42px;
+            color: #9163ca;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .progress-text {
+            font-size: 14px;
+            color: #9c7bbd;
+            margin-bottom: 20px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 16px;
+            background: #eee3fa;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(
+                90deg, #d0a9fa, #9365cc
+            );
+            border-radius: 20px;
+            transition: width .5s ease;
+        }
+
+        .progress-percent {
+            margin-top: 14px;
+            color: #9163ca;
+            font-weight: bold;
+        }
+
+        .notes {
+            background: #f8f3ff;
+            border-radius: 14px;
+            padding: 18px;
+            line-height: 1.8;
+            overflow-wrap: anywhere;
+        }
+
+        .entry {
+            background: #faf7ff;
+            border: 1px solid #e9ddf7;
+            border-radius: 18px;
+            padding: 22px;
+            margin-top: 16px;
+        }
+
+        .entry-date {
+            color: #7548ab;
+            font-size: 17px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .entry p {
+            margin: 10px 0;
+            line-height: 1.7;
+            overflow-wrap: anywhere;
+        }
+
+        .entry strong {
+            color: #9163ca;
+        }
+
+        .entry-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 18px;
+            flex-wrap: wrap;
+        }
+
+        .entry-actions a {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px;
+            border-radius: 12px;
+            text-align: center;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .edit-button {
+            background: #e9dafa;
+            color: #7548ab;
+        }
+
+        .delete-button {
+            background: #fff0f3;
+            color: #b65f7d;
+        }
+
+        .edit-button:hover {
+            background: #dcc5f5;
+        }
+
+        .delete-button:hover {
+            background: #ffe0e8;
+        }
+
+        .add-button {
+            display: inline-block;
+            background: linear-gradient(
+                120deg, #b18ae2, #9163ca
+            );
+            color: white;
+            padding: 13px 20px;
+            border-radius: 13px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .add-button:hover {
+            filter: brightness(.95);
+        }
+
+        .empty {
+            text-align: center;
+            color: #a084bf;
+            padding: 25px 10px;
+            line-height: 1.8;
+        }
+
+        .back {
+            display: block;
+            text-align: center;
+            color: #8e68b9;
+            font-weight: bold;
+            text-decoration: none;
+            margin: 30px 0;
+        }
+
+        .footer {
+            text-align: center;
+            color: #a58ac4;
+            font-size: 13px;
+            margin-top: 35px;
+        }
+
+        @media (max-width: 600px) {
+            .card {
+                padding: 22px;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 26px;
+            }
+        }
+
+.visit-actions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 22px;
+}
+
+.visit-actions .add-button {
+    margin-bottom: 0;
+}
+
+.visit-actions form {
+    margin: 0;
+}
+
+.clear-visit-button {
+    background: #fff0f3;
+    color: #b65f7d;
+    border: none;
+    border-radius: 13px;
+    padding: 13px 20px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.clear-visit-button:hover {
+    background: #ffe0e8;
+}

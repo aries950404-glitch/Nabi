@@ -1,0 +1,220 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>我的牙套旅程｜Smile Journey</title>
+
+    <link rel="stylesheet" href="{% static 'teeth/css/room_detail.css' %}">
+    <link rel="stylesheet" href="{% static 'teeth/css/pagination.css' %}">
+    <script src="{% static 'teeth/js/room_detail.js' %}" defer></script>
+    <script src="{% static 'teeth/js/pagination.js' %}" defer></script>
+</head>
+
+<body>
+    <main class="container">
+
+        <header class="header">
+            <h1>🦷 我的牙套旅程</h1>
+            <p class="subtitle">
+                每一天，都離理想的笑容更近一點 ♡
+            </p>
+        </header>
+
+        <!-- 牙套基本資料 -->
+        <section class="card">
+            <h2>🌷 我的牙套資訊</h2>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">
+                        牙套種類
+                    </span>
+                    <span class="info-value">
+                        {{ room.name }}
+                    </span>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label">
+                        預計矯正時間
+                    </span>
+                    <span class="info-value">
+                        {{ room.code }}
+                    </span>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label">
+                        開始矯正日期
+                    </span>
+                    <span class="info-value">
+                        {{ room.start_date|date:"Y/m/d"|default:"尚未設定" }}
+                    </span>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label">
+                        預計結束日期
+                    </span>
+                    <span class="info-value">
+                        {{ room.end_date|date:"Y/m/d"|default:"尚未設定" }}
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 療程進度 -->
+        <section class="card progress-section">
+            <h2>💜 我的微笑進度</h2>
+
+            <p>已經努力了</p>
+
+            <div class="days">
+                {{ room.days_worn }} 天
+            </div>
+
+            <p class="progress-text">
+                每一天的堅持，都是值得紀念的進步 ♡
+            </p>
+
+            <div class="progress-bar">
+                <div
+    class="progress-fill"
+    data-progress="{{ room.progress }}"
+></div>
+            </div>
+
+            <div class="progress-percent">
+                目前療程進度 {{ room.progress }}%
+            </div>
+        </section>
+
+        <!-- 牙套備註 -->
+        {% if room.notes %}
+        <section class="card">
+            <h2>📝 我的牙套備註</h2>
+
+            <div class="notes">
+                {{ room.notes|linebreaksbr }}
+            </div>
+        </section>
+        {% endif %}
+
+<!-- 下次回診提醒 -->
+<section class="card progress-section">
+    <h2>📅 下次回診提醒</h2>
+
+    {% if room.next_visit_date %}
+
+        <p class="subtitle">
+            預約日期：
+            {{ room.next_visit_date|date:"Y/m/d" }}
+        </p>
+
+        {% if room.days_until_visit == 0 %}
+            <div class="days">
+                今天回診！💜
+            </div>
+            <p>祝你今天回診順利 ♡</p>
+
+        {% elif room.days_until_visit > 0 %}
+            <p>距離下次回診還有</p>
+
+            <div class="days">
+                {{ room.days_until_visit }} 天
+            </div>
+
+            {% if room.days_until_visit <= 3 %}
+                <p>回診快到囉！記得確認預約時間 ♡</p>
+            {% else %}
+                <p>慢慢期待下一次的微笑進步吧 ♡</p>
+            {% endif %}
+
+        {% else %}
+            <div class="days">
+                已過回診日期
+            </div>
+            <p>記得確認是否需要更新下次回診日期 ♡</p>
+        {% endif %}
+
+    {% else %}
+        <p class="empty">
+            還沒有設定下次回診日期呢 🌷
+        </p>
+    {% endif %}
+
+    
+<div class="visit-actions">
+
+    <a
+        class="add-button"
+        href="{% url 'teeth:next-visit-edit' room.id %}"
+    >
+        {% if room.next_visit_date %}
+            ✏️ 修改回診日期
+        {% else %}
+            ＋ 設定下次回診日期
+        {% endif %}
+    </a>
+
+    {% if room.next_visit_date %}
+    <form
+        method="POST"
+        action="{% url 'teeth:next-visit-clear' room.id %}"
+        data-clear-visit
+    >
+        {% csrf_token %}
+
+        <button
+            type="submit"
+            class="clear-visit-button"
+        >
+            ✕ 取消回診提醒
+        </button>
+    </form>
+    {% endif %}
+
+</div>
+
+</section>
+
+        <!-- 回診紀錄 -->
+        <section class="card">
+            <h2>🌷 我的回診紀錄</h2>
+
+            <a
+                href="{% url 'teeth:entry-create' room.id %}"
+                class="add-button"
+            >
+                ＋ 新增回診紀錄 ♡
+            </a>
+
+            <div data-paginated-list data-kind="entries" data-endpoint="{% url 'teeth:entries-api' room.id %}" aria-label="回診紀錄列表">
+                <p data-status role="status" aria-live="polite">載入中…</p>
+                <p data-summary></p>
+                <div data-items></div>
+                <nav data-pagination aria-label="回診紀錄分頁"></nav>
+                <noscript>請啟用 JavaScript 以載入回診紀錄與分頁。</noscript>
+            </div>
+
+        </section>
+
+        <a
+            class="back"
+            href="{% url 'teeth:room-list' %}"
+        >
+            ← 返回我的微笑日記
+        </a>
+
+        <footer class="footer">
+            Smile Journey ♡ Every smile has its own story.
+        </footer>
+
+    </main>
+</body>
+</html>

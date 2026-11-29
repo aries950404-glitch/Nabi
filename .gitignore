@@ -10,3 +10,6 @@ wheels/
 .venv
 .env
 db.sqlite3
+
+# Django collectstatic output
+/staticfiles/

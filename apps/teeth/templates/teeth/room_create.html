@@ -1,0 +1,89 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新增牙套日誌｜Smile Journey</title>
+    <link rel="stylesheet" href="{% static 'teeth/css/room_create.css' %}">
+</head>
+
+<body>
+    <div class="container">
+        <div class="heading">
+            <h1>🦷 我的牙套日誌 ♡</h1>
+            <p>每一個小小改變，都值得被記錄 💜</p>
+        </div>
+
+        <div class="card">
+            {% if error %}
+                <div class="error">{{ error }}</div>
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <label for="name">💜 牙套種類</label>
+                <select id="name" name="name" required>
+                    <option value="">請選擇牙套種類</option>
+                    <option value="傳統金屬牙套" {% if name == "傳統金屬牙套" %}selected{% endif %}>傳統金屬牙套</option>
+                    <option value="陶瓷牙套" {% if name == "陶瓷牙套" %}selected{% endif %}>陶瓷牙套</option>
+                    <option value="隱形牙套" {% if name == "隱形牙套" %}selected{% endif %}>隱形牙套</option>
+                    <option value="其他" {% if name == "其他" %}selected{% endif %}>其他</option>
+                </select>
+
+                <label for="code">⏳ 預計矯正時間</label>
+                <input
+                    type="text"
+                    id="code"
+                    name="code"
+                    value="{{ code|default:'' }}"
+                    placeholder="例如：24個月"
+                    required
+                >
+                <div class="hint">
+                    請依照醫師評估的療程時間填寫
+                </div>
+
+                <label for="start_date">📅 開始配戴日期</label>
+                <input
+                    type="date"
+                    id="start_date"
+                    name="start_date"
+                    value="{{ start_date|default:'' }}"
+                    required
+                >
+
+                <label for="end_date">🌷 預計結束日期</label>
+                <input
+                    type="date"
+                    id="end_date"
+                    name="end_date"
+                    value="{{ end_date|default:'' }}"
+                    required
+                >
+
+                <label for="notes">📝 備註</label>
+                <textarea
+                    id="notes"
+                    name="notes"
+                    placeholder="今天開始我的牙套旅程 💜"
+                >{{ notes|default:'' }}</textarea>
+
+                <button type="submit">
+                    儲存我的牙套日誌 ♡
+                </button>
+            </form>
+        </div>
+
+        <a class="back" href="{% url 'teeth:room-list' %}">
+            ← 返回我的牙套日誌
+        </a>
+
+        <div class="footer">
+            Smile Journey ♡ Every smile has its own story.
+        </div>
+    </div>
+</body>
+</html>
