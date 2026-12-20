@@ -1,17 +1,15 @@
+{% extends "core/base.html" %}
 {% load static %}
 
-<!DOCTYPE html>
-<html lang="zh-Hant">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-    <title>刪除回診紀錄｜Smile Journey</title>
+{% block title %}刪除回診紀錄｜Smile Journey{% endblock %}
 
+{% block extra_css %}
     <link rel="stylesheet" href="{% static 'teeth/css/entry_delete.css' %}">
-</head>
+{% endblock %}
 
-<body>
+{% block navbar %}{% endblock %}
+
+{% block content %}
     <main class="card">
         <h1>🗑️ 刪除回診紀錄？</h1>
 
@@ -40,5 +38,4 @@
             取消，保留我的紀錄 ♡
         </a>
     </main>
-</body>
-</html>
+{% endblock %}

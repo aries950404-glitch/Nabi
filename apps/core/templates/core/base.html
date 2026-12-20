@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Smile Journey{% endblock %}</title>
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+    {% block layout %}
+        {% block navbar %}
+            {% include "core/navbar.html" %}
+        {% endblock %}
+
+        {% block content %}{% endblock %}
+    {% endblock %}
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

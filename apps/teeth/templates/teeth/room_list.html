@@ -1,57 +1,25 @@
+{% extends "core/base.html" %}
 {% load static %}
 
-<!DOCTYPE html>
-<html lang="zh-Hant">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Smile Journey｜微笑日記</title>
+{% block title %}Smile Journey｜微笑日記{% endblock %}
 
+{% block extra_css %}
     <link rel="stylesheet" href="{% static 'teeth/css/room_list.css' %}">
     <link rel="stylesheet" href="{% static 'teeth/css/pagination.css' %}">
+{% endblock %}
+
+{% block extra_js %}
     <script src="{% static 'teeth/js/room_list.js' %}" defer></script>
     <script src="{% static 'teeth/js/pagination.js' %}" defer></script>
-</head>
+{% endblock %}
 
-
-<body>
+{% block layout %}
     <div class="container">
+        {{ block.super }}
+    </div>
+{% endblock %}
 
-        <!-- 導覽列 -->
-        <nav class="navbar">
-            <div class="logo">
-                🦷 Smile <span>Journey ♡</span>
-            </div>
-
-            <div class="user-actions">
-                {% if user.is_authenticated %}
-                    <span class="username">
-                        Hi,
-                        {{ user.profile.display_name|default:user.username }}
-                        💜
-                    </span>
-
-                    <form method="post"
-                          action="{% url 'account_logout' %}">
-                        {% csrf_token %}
-                        <button type="submit"
-                                class="button button-outline">
-                            登出
-                        </button>
-                    </form>
-                {% else %}
-                    <a href="{% url 'account_signup' %}"
-                       class="button button-outline">
-                        註冊
-                    </a>
-
-                    <a href="{% url 'account_login' %}"
-                       class="button">
-                        登入
-                    </a>
-                {% endif %}
-            </div>
-        </nav>
+{% block content %}
 
         <!-- 歡迎區 -->
         <section class="hero" aria-labelledby="cover-title">
@@ -155,10 +123,4 @@
             Smile Journey ♡
             Every smile has its own story.
         </footer>
-
-    </div>
-
-
-</body>
-</html>
-
+{% endblock %}

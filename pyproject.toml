@@ -5,9 +5,16 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.9"
 dependencies = [
+    "celery[redis]>=5.3.1",
     "dj-database-url>=3.0.1",
     "django>=4.2.30",
     "django-allauth[socialaccount]>=65.14.3",
+    "django-celery-beat>=2.9.0",
+    "django-storages[s3]>=1.14.6",
+    "gunicorn>=23.0.0",
+    "psycopg[binary]>=3.2.13",
     "python-dotenv>=1.2.1",
     "redis>=7.0.1",
+    "requests>=2.32.5",
+    "whitenoise>=6.11.0",
 ]

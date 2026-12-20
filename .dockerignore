@@ -1,0 +1,33 @@
+# Include only the application code and dependency metadata used in the build.
+**
+!pyproject.toml
+!uv.lock
+!manage.py
+!apps/
+!apps/**
+!config/
+!config/**
+!templates/
+!templates/**
+
+# Exclude local state and credentials even inside included directories.
+**/.git
+**/.env
+**/.env.*
+**/.envrc
+**/.venv
+**/__pycache__
+**/*.py[cod]
+**/*.sqlite*
+**/*.db
+**/*.db-*
+**/celerybeat-schedule*
+**/.aws
+**/.ssh
+**/secrets
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/id_rsa*
+**/id_ed25519*

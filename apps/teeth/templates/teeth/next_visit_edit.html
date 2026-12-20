@@ -1,18 +1,15 @@
+{% extends "core/base.html" %}
 {% load static %}
 
-<!DOCTYPE html>
-<html lang="zh-Hant">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+{% block title %}設定下次回診｜Smile Journey{% endblock %}
 
-    <title>設定下次回診｜Smile Journey</title>
-
+{% block extra_css %}
     <link rel="stylesheet" href="{% static 'teeth/css/next_visit_edit.css' %}">
-</head>
+{% endblock %}
 
-<body>
+{% block navbar %}{% endblock %}
+
+{% block content %}
     <main class="container">
         <div class="heading">
             <h1>🌷 下次回診日期</h1>
@@ -45,6 +42,7 @@
                     如果清空日期再儲存，就會取消提醒。
                 </p>
 
+                <label><input type="checkbox" name="email_reminder" value="1" {% if room.email_reminder %}checked{% endif %}> 回診前一天寄送 Email 提醒（需要已驗證的帳號信箱）</label>
                 <button type="submit">
                     儲存回診日期 ♡
                 </button>
@@ -58,5 +56,4 @@
             ← 返回我的牙套旅程
         </a>
     </main>
-</body>
-</html>
+{% endblock %}

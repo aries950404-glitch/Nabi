@@ -1,21 +1,21 @@
+{% extends "core/base.html" %}
 {% load static %}
 
-<!DOCTYPE html>
-<html lang="zh-Hant">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+{% block title %}我的牙套旅程｜Smile Journey{% endblock %}
 
-    <title>我的牙套旅程｜Smile Journey</title>
-
+{% block extra_css %}
     <link rel="stylesheet" href="{% static 'teeth/css/room_detail.css' %}">
     <link rel="stylesheet" href="{% static 'teeth/css/pagination.css' %}">
+{% endblock %}
+
+{% block extra_js %}
     <script src="{% static 'teeth/js/room_detail.js' %}" defer></script>
     <script src="{% static 'teeth/js/pagination.js' %}" defer></script>
-</head>
+{% endblock %}
 
-<body>
+{% block navbar %}{% endblock %}
+
+{% block content %}
     <main class="container">
 
         <header class="header">
@@ -90,7 +90,7 @@
             </div>
 
             <div class="progress-percent">
-                目前療程進度 {{ room.progress }}%
+                預估時間進度 {{ room.progress }}%
             </div>
         </section>
 
@@ -116,6 +116,7 @@
             {{ room.next_visit_date|date:"Y/m/d" }}
         </p>
 
+        <p>Email 提醒：{% if room.email_reminder %}已開啟（回診前一天）{% else %}未開啟{% endif %}</p>
         {% if room.days_until_visit == 0 %}
             <div class="days">
                 今天回診！💜
@@ -216,5 +217,4 @@
         </footer>
 
     </main>
-</body>
-</html>
+{% endblock %}

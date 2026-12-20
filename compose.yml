@@ -1,0 +1,103 @@
+name: smile-journey
+
+x-app: &app
+  image: smile-journey:compose
+  build: .
+  environment:
+    DJANGO_SETTINGS_MODULE: config.settings.prod
+    DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Run scripts/compose-env.py}
+    DJANGO_ALLOWED_HOSTS: ${DJANGO_PUBLIC_HOST:?Set DJANGO_PUBLIC_HOST in .env.compose}
+    DJANGO_CSRF_TRUSTED_ORIGINS: https://${DJANGO_PUBLIC_HOST:?Set DJANGO_PUBLIC_HOST in .env.compose}
+    DJANGO_TRUST_HTTPS_PROXY: "1"
+    DATABASE_URL: ${DATABASE_URL:?Run scripts/compose-env.py}
+    REDIS_HOST: redis
+    REDIS_PORT: "6379"
+    REDIS_PASSWORD: ${REDIS_PASSWORD:?Run scripts/compose-env.py}
+    R2_ACCOUNT_ID: ${R2_ACCOUNT_ID:?Missing R2_ACCOUNT_ID}
+    R2_BUCKET_NAME: ${R2_BUCKET_NAME:?Missing R2_BUCKET_NAME}
+    R2_ACCESS_KEY_ID: ${R2_ACCESS_KEY_ID:?Missing R2_ACCESS_KEY_ID}
+    R2_SECRET_ACCESS_KEY: ${R2_SECRET_ACCESS_KEY:?Missing R2_SECRET_ACCESS_KEY}
+    RESEND_API_KEY: ${RESEND_API_KEY:-}
+
+services:
+  postgres:
+    image: postgres:16-bookworm
+    command: ["postgres", "-c", "log_min_error_statement=panic", "-c", "log_error_verbosity=terse"]
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?Run scripts/compose-env.py}
+      POSTGRES_USER: ${POSTGRES_USER:?Run scripts/compose-env.py}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run scripts/compose-env.py}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "PGPASSWORD=$$POSTGRES_PASSWORD psql -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB -tAc 'SELECT 1' >/dev/null"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+
+  redis:
+    image: redis:7.4-alpine
+    user: redis
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Run scripts/compose-env.py}
+    command: ["sh", "-ec", "umask 077; printf 'requirepass %s\\n' \"$$REDIS_PASSWORD\" > /tmp/redis.conf; exec redis-server /tmp/redis.conf --appendonly yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=$$REDIS_PASSWORD redis-cli ping | grep -qx PONG"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+
+  web:
+    <<: *app
+    command:
+      - sh
+      - -ec
+      - |
+        python manage.py migrate --noinput
+        python manage.py collectstatic --noinput
+        exec gunicorn --bind 0.0.0.0:8000 config.wsgi:application
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import os; from urllib.request import Request, urlopen; r = urlopen(Request('http://127.0.0.1:8000/', headers={'Host': os.environ['DJANGO_ALLOWED_HOSTS'], 'X-Forwarded-Proto': 'https'}), timeout=4); assert r.status == 200"
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  worker:
+    <<: *app
+    command: ["celery", "-A", "config", "worker", "--loglevel=INFO", "--concurrency=2"]
+    depends_on:
+      web:
+        condition: service_healthy
+
+  beat:
+    <<: *app
+    command: ["celery", "-A", "config", "beat", "--loglevel=INFO", "--pidfile=/tmp/celerybeat.pid", "--schedule=/tmp/celerybeat-schedule"]
+    scale: 1
+    depends_on:
+      web:
+        condition: service_healthy
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    profiles: ["public"]
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    command: ["tunnel", "--no-autoupdate", "run"]
+    depends_on:
+      web:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
+  redis-data:

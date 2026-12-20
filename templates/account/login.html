@@ -1,5 +1,5 @@
 
-{% load i18n %}
+{% load i18n socialaccount %}
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -131,6 +131,31 @@
             filter: brightness(0.95);
         }
 
+        .google-login {
+            margin-top: 12px;
+        }
+
+        .google-login-btn {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #dfcff5;
+            border-radius: 14px;
+            background: white;
+            color: #7145a9;
+            font: inherit;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .google-login-btn:hover {
+            background: #f8f4ff;
+        }
+
+        .google-login-btn:focus-visible {
+            outline: 2px solid #7145a9;
+            outline-offset: 2px;
+        }
+
         .links {
             text-align: center;
             margin-top: 23px;
@@ -182,6 +207,16 @@
                     登入 Smile Journey ♡
                 </button>
             </form>
+
+            {% get_providers as socialaccount_providers %}
+            {% for provider in socialaccount_providers %}
+                {% if provider.id == "google" %}
+                    <form class="google-login" method="post" action="{% provider_login_url 'google' %}">
+                        {% csrf_token %}
+                        <button class="google-login-btn" type="submit">使用 Google 登入</button>
+                    </form>
+                {% endif %}
+            {% endfor %}
 
             <div class="links">
                 <a href="{% url 'account_reset_password' %}">

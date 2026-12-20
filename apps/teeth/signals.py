@@ -32,3 +32,11 @@ def invalidate_saved_room(sender, instance, raw=False, using='default', **kwargs
 @receiver(post_delete, sender=Room, dispatch_uid='teeth.room_cache.deleted')
 def invalidate_deleted_room(sender, instance, using='default', **kwargs):
     transaction.on_commit(partial(room_cache.invalidate_room_list, instance.owner_id), using=using)
+
+from .models import Game
+from .photos import remove_photo
+
+@receiver(post_delete, sender=Game, dispatch_uid="teeth.visit_photo.deleted")
+def delete_visit_photo(sender, instance, using="default", **kwargs):
+    if instance.photo_key:
+        transaction.on_commit(partial(remove_photo, instance.photo_key), using=using)

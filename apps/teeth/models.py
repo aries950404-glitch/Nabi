@@ -77,6 +77,9 @@ class Room(models.Model):
     verbose_name="下次回診日期",
     )
 
+    email_reminder = models.BooleanField(default=False, verbose_name="Email 回診提醒")
+    reminder_sent_for = models.DateField(null=True, blank=True)
+
     notes = models.TextField(
         blank=True,
         verbose_name="備註",
@@ -189,6 +192,8 @@ class Game(models.Model):
         blank=True,
         verbose_name="牙齒狀況",
     )
+
+    photo_key = models.CharField(max_length=255, blank=True, editable=False)
 
     notes = models.TextField(
         blank=True,

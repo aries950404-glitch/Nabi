@@ -50,6 +50,14 @@
             paragraph.append(node("strong", label), document.createTextNode(value));
             card.append(paragraph);
         }
+        if (entry.photo_url) {
+            const image = node("img");
+            image.src = entry.photo_url;
+            image.alt = "回診進度照片";
+            image.loading = "lazy";
+            image.style.cssText = "max-width:100%;max-height:320px;object-fit:contain;border-radius:12px;margin:12px 0";
+            card.append(image);
+        }
         const actions = node("div", undefined, "entry-actions");
         actions.append(link("✏️ 編輯紀錄", entry.edit_url, "edit-button"), link("🗑️ 刪除紀錄", entry.delete_url, "delete-button"));
         card.append(actions);

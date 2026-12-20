@@ -9,7 +9,27 @@ wheels/
 # Virtual environments
 .venv
 .env
+/.env.compose
+/.compose-backups/
 db.sqlite3
 
 # Django collectstatic output
 /staticfiles/
+
+db-before-sites-migration.sqlite3
+
+# Local databases and backups
+*.sqlite3
+*.db
+/SmileJourney-pre-update-*/
+
+# Private configuration and files
+.env.*
+!.env.example
+*.pem
+*.key
+/media/
+
+# Local testing scripts
+/test_email_text.py
+/upload_file_to_r2.py

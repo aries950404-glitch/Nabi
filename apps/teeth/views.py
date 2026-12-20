@@ -3,7 +3,7 @@ from datetime import date
 
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views import View
-from django.http import JsonResponse
+from django.http import JsonResponse, FileResponse, Http404
 from django.core.paginator import Paginator
 import re
 from django.urls import reverse
@@ -14,7 +14,12 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db import IntegrityError, transaction
 
 from .models import Room, Game
-from . import room_cache
+from . import room_cache, photos
+from django.core.exceptions import ValidationError
+from django.core.files.storage import storages
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 # 新增牙套日誌
@@ -211,13 +216,26 @@ class EntryCreateView(LoginRequiredMixin, View):
                 status=400,
             )
 
-        Game.objects.create(
-            room=room,
-            date=visit_date,
-            adjustment=adjustment,
-            condition=condition,
-            notes=notes,
-        )
+        photo_key = ""
+        upload = request.FILES.get("photo")
+        if upload:
+            try:
+                photo_key = photos.save_photo(upload)
+            except ValidationError as exc:
+                context["error"] = exc.messages[0]
+                return render(request, self.template_name, context, status=400)
+            except Exception:
+                logger.warning("Visit photo upload failed.")
+                context["error"] = "照片上傳失敗，請稍後重試或不附照片儲存。"
+                return render(request, self.template_name, context, status=503)
+        try:
+            Game.objects.create(
+                room=room, date=visit_date, adjustment=adjustment,
+                condition=condition, notes=notes, photo_key=photo_key,
+            )
+        except Exception:
+            photos.remove_photo(photo_key)
+            raise
 
         return redirect(
             "teeth:room-detail",
@@ -298,11 +316,33 @@ class EntryUpdateView(LoginRequiredMixin, View):
                 status=400,
             )
 
+        old_key = entry.photo_key
+        new_key = old_key
+        upload = request.FILES.get("photo")
+        if upload:
+            try:
+                new_key = photos.save_photo(upload)
+            except ValidationError as exc:
+                context["error"] = exc.messages[0]
+                return render(request, self.template_name, context, status=400)
+            except Exception:
+                context["error"] = "照片上傳失敗，請稍後重試。"
+                return render(request, self.template_name, context, status=503)
+        elif request.POST.get("remove_photo") == "1":
+            new_key = ""
+        entry.photo_key = new_key
         entry.date = visit_date
         entry.adjustment = adjustment
         entry.condition = condition
         entry.notes = notes
-        entry.save()
+        try:
+            entry.save()
+        except Exception:
+            if new_key != old_key:
+                photos.remove_photo(new_key)
+            raise
+        if old_key != new_key:
+            transaction.on_commit(lambda: photos.remove_photo(old_key))
 
         return redirect(
             "teeth:room-detail",
@@ -389,7 +429,8 @@ class NextVisitUpdateView(LoginRequiredMixin, View):
         else:
             room.next_visit_date = None
 
-        room.save(update_fields=["next_visit_date"])
+        room.email_reminder = bool(room.next_visit_date and request.POST.get("email_reminder") == "1")
+        room.save(update_fields=["next_visit_date", "email_reminder"])
 
         return redirect(
             "teeth:room-detail",
@@ -407,7 +448,8 @@ class NextVisitClearView(LoginRequiredMixin, View):
         )
 
         room.next_visit_date = None
-        room.save(update_fields=["next_visit_date"])
+        room.email_reminder = False
+        room.save(update_fields=["next_visit_date", "email_reminder"])
 
         return redirect(
             "teeth:room-detail",
@@ -519,6 +561,24 @@ class EntriesAPIView(PrivateListAPIView):
         return {
             "id": entry.pk, "date": entry.date.isoformat(),
             "adjustment": entry.adjustment, "condition": entry.condition, "notes": entry.notes,
+            "photo_url": reverse("teeth:entry-photo", args=[entry.room_id, entry.pk]) if entry.photo_key else None,
             "edit_url": reverse("teeth:entry-edit", args=[entry.room_id, entry.pk]),
             "delete_url": reverse("teeth:entry-delete", args=[entry.room_id, entry.pk]),
         }
+
+@method_decorator(never_cache, name="dispatch")
+class EntryPhotoView(LoginRequiredMixin, View):
+    def get(self, request, room_id, entry_id):
+        entry = get_object_or_404(Game, pk=entry_id, room_id=room_id, room__owner=request.user)
+        if not entry.photo_key:
+            raise Http404
+        try:
+            image = storages["user_uploads"].open(entry.photo_key, "rb")
+        except Exception:
+            raise Http404("照片暫時無法讀取")
+        content_type = "image/png" if entry.photo_key.endswith(".png") else "image/jpeg"
+        response = FileResponse(image, content_type=content_type)
+        response["X-Content-Type-Options"] = "nosniff"
+        response["Cache-Control"] = "private, no-store"
+        response["Content-Security-Policy"] = "default-src 'none'; sandbox"
+        return response

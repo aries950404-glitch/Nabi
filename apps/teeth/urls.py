@@ -4,6 +4,7 @@ from django.urls import path
 from .views import (
     RoomsAPIView,
     EntriesAPIView,
+    EntryPhotoView,
     RoomCreateView,
     RoomDetailView,
     RoomListView,
@@ -17,6 +18,7 @@ from .views import (
 app_name = "teeth"
 
 urlpatterns = [
+    path("rooms/<int:room_id>/entries/<int:entry_id>/photo/", EntryPhotoView.as_view(), name="entry-photo"),
     path("api/rooms/", RoomsAPIView.as_view(), name="rooms-api"),
     path("api/rooms/<int:room_id>/entries/", EntriesAPIView.as_view(), name="entries-api"),
     path(

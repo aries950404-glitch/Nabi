@@ -1,15 +1,15 @@
+{% extends "core/base.html" %}
 {% load static %}
 
-<!DOCTYPE html>
-<html lang="zh-Hant">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>新增牙套日誌｜Smile Journey</title>
-    <link rel="stylesheet" href="{% static 'teeth/css/room_create.css' %}">
-</head>
+{% block title %}新增牙套日誌｜Smile Journey{% endblock %}
 
-<body>
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'teeth/css/room_create.css' %}">
+{% endblock %}
+
+{% block navbar %}{% endblock %}
+
+{% block content %}
     <div class="container">
         <div class="heading">
             <h1>🦷 我的牙套日誌 ♡</h1>
@@ -85,5 +85,4 @@
             Smile Journey ♡ Every smile has its own story.
         </div>
     </div>
-</body>
-</html>
+{% endblock %}

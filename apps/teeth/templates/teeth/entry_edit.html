@@ -1,17 +1,15 @@
+{% extends "core/base.html" %}
 {% load static %}
 
-<!DOCTYPE html>
-<html lang="zh-Hant">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-    <title>編輯回診紀錄｜Smile Journey</title>
+{% block title %}編輯回診紀錄｜Smile Journey{% endblock %}
 
+{% block extra_css %}
     <link rel="stylesheet" href="{% static 'teeth/css/entry_edit.css' %}">
-</head>
+{% endblock %}
 
-<body>
+{% block navbar %}{% endblock %}
+
+{% block content %}
     <main class="container">
         <div class="heading">
             <h1>✏️ 編輯回診紀錄</h1>
@@ -25,7 +23,7 @@
                 <div class="error">{{ error }}</div>
             {% endif %}
 
-            <form method="POST">
+            <form method="POST" enctype="multipart/form-data">
                 {% csrf_token %}
 
                 <label for="date">📅 回診日期</label>
@@ -63,6 +61,15 @@
                     placeholder="醫生提醒、注意事項..."
                 >{{ notes }}</textarea>
 
+
+                <label for="photo">📷 矯正進度照片（選填）</label>
+                <input type="file" id="photo" name="photo" accept="image/jpeg,image/png">
+                <p>支援 JPG、PNG，最多 5 MB；僅帳號擁有者可以查看。</p>
+
+                {% if entry.photo_key %}
+                <img src="{% url 'teeth:entry-photo' room.id entry.id %}" alt="目前回診照片" style="width:100%;max-height:280px;object-fit:contain">
+                <label><input type="checkbox" name="remove_photo" value="1"> 移除原照片</label>
+                {% endif %}
                 <button type="submit">
                     儲存修改 ♡
                 </button>
@@ -74,5 +81,4 @@
             ← 取消編輯，返回牙套日誌
         </a>
     </main>
-</body>
-</html>
+{% endblock %}
