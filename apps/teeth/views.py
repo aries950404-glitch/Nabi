@@ -77,19 +77,7 @@ class RoomCreateView(LoginRequiredMixin, View):
                 status=400,
             )
 
-        # 檢查預計矯正時間是否重複
-        if Room.objects.filter(code=code).exists():
-            context["error"] = (
-                "這個預計矯正時間已經被使用，"
-                "請重新填寫。"
-            )
-            return render(
-                request,
-                self.template_name,
-                context,
-                status=400,
-            )
-
+        
         # 儲存資料
         try:
             with transaction.atomic():

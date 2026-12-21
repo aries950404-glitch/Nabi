@@ -56,7 +56,6 @@ class Room(models.Model):
 
     code = models.CharField(
         max_length=50,
-        unique=True,
         verbose_name="預計矯正時間",
     )
 
